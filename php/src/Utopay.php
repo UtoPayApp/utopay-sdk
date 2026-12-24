@@ -61,7 +61,7 @@ class Utopay
         return $json;
     }
 
-    // ---- card and wallet payments (USDC to your wallet, 4.5% all-in) ----
+    // ---- card and wallet payments (UTOPAY fee 4.5% + the payment partner's fee) ----
     public function createPayment(array $params): array { return $this->request('POST', '/v1/payments', $params); }
     /** Without an account: pass payout_wallet (Polygon USDC address). */
     public function createPaymentNoAccount(array $params): array { return $this->request('POST', '/v1/pay', $params, false); }
@@ -72,9 +72,9 @@ class Utopay
         return $this->request('GET', '/v1/payments?' . $q);
     }
 
-    // ---- crypto gateway (to your wallet, 1.5% + network fee) ----
+    // ---- crypto gateway (credited to your UTOPAY balance minus 1.5%; network fee on withdrawal) ----
     public function createCryptoPayment(array $params): array { return $this->request('POST', '/v1/crypto/payments', $params); }
-    /** Without an account: payout_address is required. */
+    /** @deprecated The API answers 410: crypto is credited to an account balance. Use createCryptoPayment with a secret key. */
     public function createCryptoPaymentNoAccount(array $params): array { return $this->request('POST', '/v1/crypto/pay', $params, false); }
 
     // ---- reference data (public) ----

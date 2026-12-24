@@ -55,6 +55,7 @@ export class Utopay {
   getPayment(id: string): Promise<Order>;
   listPayments(opts?: { limit?: number; offset?: number; status?: string }): Promise<Order[]>;
   createCryptoPayment(params: CryptoPaymentParams): Promise<Order>;
+  /** @deprecated The API answers 410. Use createCryptoPayment. */
   createCryptoPaymentNoAccount(params: CryptoPaymentParams & { payout_address: string }): Promise<Order>;
   coins(): Promise<{ fee: { total: number; note: string }; coins: Array<{ ticker: string; coin: string; symbol: string; network: string; minimum: number | null; available: boolean }> }>;
   providers(opts?: { amount?: number; currency?: string }): Promise<unknown>;

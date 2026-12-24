@@ -1,0 +1,311 @@
+{
+  "info": {
+    "name": "UTOPAY Payment API",
+    "description": "Create card and crypto payments, check their status and test your webhook handler.\n\n1. Create a free account at https://utopay.app and copy a **test** secret key (`utopay_sk_test_…`).\n2. Put it in the `secret_key` variable of this collection (Current value only, never share it).\n3. Run **Create a payment**, open `checkout_url`, then run **Get a payment**.\n\nFees: cards and wallets 4.5% + the payment partner's fee; crypto 1.5% + the network fee on withdrawal. Docs: https://utopay.app/docs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{secret_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.utopay.app"
+    },
+    {
+      "key": "secret_key",
+      "value": ""
+    },
+    {
+      "key": "order_id",
+      "value": ""
+    },
+    {
+      "key": "webhook_url",
+      "value": "https://example.com/webhooks/utopay"
+    },
+    {
+      "key": "webhook_secret",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Card and wallet payments",
+      "item": [
+        {
+          "name": "Create a payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Order created', () => pm.response.to.have.status(200));",
+                  "const order = pm.response.json();",
+                  "if (order.id) pm.collectionVariables.set('order_id', order.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 49.9,\n  \"currency\": \"EUR\",\n  \"description\": \"Order #1042\",\n  \"success_url\": \"https://example.com/thanks\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/payments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "payments"
+              ]
+            },
+            "description": "Returns the order with `checkout_url`. Redirect the buyer there. The order id is saved for the next request."
+          }
+        },
+        {
+          "name": "Get a payment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/payments/{{order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "payments",
+                "{{order_id}}"
+              ]
+            },
+            "description": "Current status: pending, paid, underpaid, expired or failed."
+          }
+        },
+        {
+          "name": "List payments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/payments?limit=50&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "payments"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crypto payments",
+      "item": [
+        {
+          "name": "Create a USDT payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Order created', () => pm.response.to.have.status(200));",
+                  "const order = pm.response.json();",
+                  "if (order.id) pm.collectionVariables.set('order_id', order.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coin\": \"bep20/usdt\",\n  \"amount\": 100,\n  \"currency\": \"USD\",\n  \"description\": \"Order #1043\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/crypto/payments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "crypto",
+                "payments"
+              ]
+            },
+            "description": "The paid amount is credited to your UTOPAY balance minus 1.5%."
+          }
+        },
+        {
+          "name": "List coins, networks and minimums",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/crypto/coins",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "crypto",
+                "coins"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reference data",
+      "item": [
+        {
+          "name": "Payment methods for an amount",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/providers?amount=50&currency=USD",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "providers"
+              ],
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "50"
+                },
+                {
+                  "key": "currency",
+                  "value": "USD"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fiat currencies",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/currencies",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "currencies"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "Send a signed test webhook to your server",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": \"payment.succeeded\",\n  \"created_at\": 1798100000,\n  \"data\": {\n    \"id\": \"{{order_id}}\",\n    \"status\": \"paid\",\n    \"amount\": 49.9,\n    \"currency\": \"EUR\",\n    \"is_test\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{webhook_url}}",
+            "description": "Checks your webhook handler. Set `webhook_url` to your endpoint and `webhook_secret` to the secret from the dashboard. The signature is added before sending."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Signs the sample webhook the same way UTOPAY does: HMAC-SHA256 of `${t}.${rawBody}`",
+                  "const t = Math.floor(Date.now() / 1000);",
+                  "const raw = pm.variables.replaceIn(pm.request.body.raw);",
+                  "pm.request.body.raw = raw;",
+                  "const v1 = CryptoJS.HmacSHA256(`${t}.${raw}`, pm.variables.get('webhook_secret')).toString();",
+                  "pm.request.headers.upsert({ key: 'x-utopay-signature', value: `t=${t},v1=${v1}` });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

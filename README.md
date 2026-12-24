@@ -1,13 +1,13 @@
 # UTOPAY SDK — payment gateway API for cards and crypto
 
 Official API clients for **[UTOPAY](https://utopay.app)** — a payment gateway for high-risk and international businesses.
-Accept **cards, Apple Pay, Google Pay, PayPal, Revolut** and **crypto (USDT, ETH, BNB and more)** and get paid straight to your own wallet.
+Accept **cards, Apple Pay, Google Pay, PayPal, Revolut** and **crypto (USDT, ETH, BNB and more)** with payouts to your own wallet.
 
 | | |
 |---|---|
-| Card & wallet payments | 4.5% all-in, paid out in USDC on Polygon — [card gateway](https://utopay.app/gateway) |
-| Crypto payments | 1.5% + network fee, forwarded on-chain to your wallet — [crypto gateway](https://utopay.app/crypto) |
-| Without an account | `POST /v1/pay`, `POST /v1/crypto/pay` with just a wallet address |
+| Card & wallet payments | 4.5% + the payment partner's fee, paid out in USDC on Polygon — [card gateway](https://utopay.app/gateway) |
+| Crypto payments | 1.5%, credited to your UTOPAY balance; you pay the network fee when you withdraw to your wallet — [crypto gateway](https://utopay.app/crypto) |
+| Without an account | Cards and wallets only: `POST /v1/pay` with your USDC wallet address |
 | Webhooks | HMAC-SHA256 signed — verification helpers included |
 | Docs | **[utopay.app/docs](https://utopay.app/docs)** · [API overview](https://utopay.app/payment-gateway-api) · [OpenAPI spec](openapi.yaml) |
 
@@ -33,7 +33,7 @@ const utopay = new Utopay(process.env.UTOPAY_SK); // utopay_sk_live_… or utopa
 const order = await utopay.createPayment({ amount: 49.9, currency: 'EUR', description: 'Order #1042' });
 console.log(order.checkout_url); // redirect the buyer here
 
-// Crypto payment → straight to your wallet
+// Crypto payment → your UTOPAY balance
 const crypto = await utopay.createCryptoPayment({ coin: 'bep20/usdt', amount: 100, currency: 'USD' });
 ```
 
@@ -55,12 +55,12 @@ order = utopay.create_payment(amount=49.90, currency="EUR", description="Order #
 print(order["checkout_url"])
 ```
 
-### No account at all
+### No account (cards and wallets)
 
 ```js
 const utopay = new Utopay(); // no key
-const order = await utopay.createCryptoPaymentNoAccount({
-  coin: 'polygon/usdt', amount: 25, currency: 'USD', payout_address: '0xYourWallet…',
+const order = await utopay.createPaymentNoAccount({
+  amount: 25, currency: 'USD', payout_wallet: '0xYourPolygonWallet…',
 });
 ```
 
@@ -76,6 +76,10 @@ app.post('/hooks/utopay', express.raw({ type: 'application/json' }), (req, res) 
 ```
 
 Events: `payment.succeeded`, `payment.underpaid`, `payment.expired`, `payment.failed`. See [webhooks](https://utopay.app/docs#webhooks).
+
+## Postman
+
+Import [`postman/utopay.postman_collection.json`](postman/utopay.postman_collection.json), set `secret_key` to a test key and create a payment. The collection also sends a signed test webhook to your own endpoint.
 
 ## Examples
 

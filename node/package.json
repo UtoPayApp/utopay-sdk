@@ -1,6 +1,6 @@
 {
   "name": "utopay",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "UTOPAY payment gateway API client: card, Apple Pay, PayPal and crypto (USDT, ETH, BNB) payments with payouts to your own wallet.",
   "main": "utopay.js",
   "types": "utopay.d.ts",

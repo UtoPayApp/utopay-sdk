@@ -4,8 +4,8 @@ info:
   version: "1.0"
   description: |
     Payment gateway API for cards, Apple Pay, PayPal, Revolut and crypto.
-    Card and wallet payments are paid out in USDC on Polygon (4.5% all-in); crypto payments are forwarded
-    on-chain to your wallet (1.5% + network fee). Full documentation: https://utopay.app/docs
+    Card and wallet payments are paid out in USDC on Polygon (4.5% + the payment partner's fee); crypto payments are
+    credited to your UTOPAY balance minus 1.5%, and you pay the network fee when you withdraw. Full documentation: https://utopay.app/docs
   contact: { name: UTOPAY, url: "https://utopay.app", email: info@utopay.app }
   license: { name: MIT, url: "https://opensource.org/licenses/MIT" }
 externalDocs: { description: UTOPAY documentation, url: "https://utopay.app/docs" }
@@ -57,21 +57,6 @@ paths:
     post:
       summary: Create a crypto payment
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CryptoPaymentRequest" } } } }
-      responses:
-        "200": { description: Order, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
-        "400": { $ref: "#/components/responses/Error" }
-  /v1/crypto/pay:
-    post:
-      summary: Create a crypto payment without an account
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              allOf:
-                - $ref: "#/components/schemas/CryptoPaymentRequest"
-                - { type: object, required: [payout_address] }
       responses:
         "200": { description: Order, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
         "400": { $ref: "#/components/responses/Error" }
@@ -131,7 +116,6 @@ components:
         amount: { type: number, description: Price in fiat, converted at the current rate }
         currency: { type: string, example: USD }
         amount_coin: { type: number, description: Exact amount in the coin instead of amount + currency }
-        payout_address: { type: string, description: "Your wallet in that network (defaults to project settings with a key)" }
         description: { type: string }
         email: { type: string, format: email }
         success_url: { type: string, format: uri }

@@ -49,7 +49,7 @@ class Utopay:
                 payload = {"error": raw}
             raise UtopayError(payload.get("error") or "HTTP %d" % e.code, e.code, payload) from None
 
-    # ---- card and wallet payments (USDC to your wallet, 4.5% all-in) ----
+    # ---- card and wallet payments (UTOPAY fee 4.5% + the payment partner's fee) ----
     def create_payment(self, **params):
         return self.request("POST", "/v1/payments", params)
 
@@ -66,12 +66,12 @@ class Utopay:
             q["status"] = status
         return self.request("GET", "/v1/payments?" + urllib.parse.urlencode(q))
 
-    # ---- crypto gateway (to your wallet, 1.5% + network fee) ----
+    # ---- crypto gateway (credited to your UTOPAY balance minus 1.5%; network fee on withdrawal) ----
     def create_crypto_payment(self, **params):
         return self.request("POST", "/v1/crypto/payments", params)
 
     def create_crypto_payment_no_account(self, **params):
-        """Without an account: payout_address is required."""
+        """Deprecated: the API answers 410, crypto is credited to an account balance. Use create_crypto_payment with a secret key."""
         return self.request("POST", "/v1/crypto/pay", params, auth=False)
 
     # ---- reference data (public) ----

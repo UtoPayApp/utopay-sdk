@@ -41,7 +41,7 @@ class Utopay {
     return json;
   }
 
-  // ---- card and wallet payments (USDC to your wallet, 4.5% all-in) ----
+  // ---- card and wallet payments (UTOPAY fee 4.5% + the payment partner's fee) ----
   /** Create a payment. Fields: amount, currency, description, email, provider, success_url, cancel_url, callback_url, settlement */
   createPayment(params) { return this.request('POST', '/v1/payments', params); }
   /** Create a payment without an account: pass payout_wallet (Polygon USDC address). */
@@ -52,10 +52,10 @@ class Utopay {
     return this.request('GET', '/v1/payments?' + q);
   }
 
-  // ---- crypto gateway (to your wallet, 1.5% + network fee) ----
-  /** Create a crypto payment. Fields: coin (e.g. "bep20/usdt"), amount + currency or amount_coin, payout_address, description, success_url, cancel_url */
+  // ---- crypto gateway (credited to your UTOPAY balance minus 1.5%; network fee on withdrawal) ----
+  /** Create a crypto payment. Fields: coin (e.g. "bep20/usdt"), amount + currency or amount_coin, description, success_url, cancel_url */
   createCryptoPayment(params) { return this.request('POST', '/v1/crypto/payments', params); }
-  /** Crypto payment without an account: payout_address is required. */
+  /** @deprecated The API answers 410: crypto is credited to an account balance. Use createCryptoPayment with a secret key. */
   createCryptoPaymentNoAccount(params) { return this.request('POST', '/v1/crypto/pay', params, { auth: false }); }
 
   // ---- reference data (public) ----
